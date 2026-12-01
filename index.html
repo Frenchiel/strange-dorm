@@ -258,3 +258,71 @@
     <div class="info-block">
       <h3>Історія</h3>
       <p id="profileStory">...</p>
+<script>
+  const EMOJIS = ['🐱','🦊','🐼','🦉','🐙','🦄','🐸','🐧','🦋','🌙','⭐','🌸','🍄','👾','🤖','👻','🧚','🧙','🐺','🦔'];
+  let selectedEmoji = '🐱';
+
+  const grid = document.getElementById('emojiGrid');
+  if (grid) {
+    EMOJIS.forEach(e => {
+      const div = document.createElement('div');
+      div.className = 'emoji-option' + (e === selectedEmoji ? ' selected' : '');
+      div.textContent = e;
+      div.onclick = () => {
+        document.querySelectorAll('.emoji-option').forEach(x => x.classList.remove('selected'));
+        div.classList.add('selected');
+        selectedEmoji = e;
+      };
+      grid.appendChild(div);
+    });
+  }
+
+  function setTheme(t) {
+    document.body.className = 'theme-' + t;
+    localStorage.setItem('strangeDormTheme', t);
+  }
+
+  function createCharacter() {
+    const name = document.getElementById('nameInput').value.trim();
+    const major = document.getElementById('majorSelect').value;
+    const story = document.getElementById('storyInput').value.trim();
+
+    if (!name) { alert('Напиши ім\'я персонажа!'); return; }
+    if (!major) { alert('Обери спеціальність!'); return; }
+
+    const char = { name, major, story, emoji: selectedEmoji };
+    localStorage.setItem('strangeDormChar', JSON.stringify(char));
+    showProfile(char);
+  }
+
+  function showProfile(char) {
+    document.getElementById('avatarBig').textContent = char.emoji;
+    document.getElementById('profileName').textContent = char.name;
+    document.getElementById('profileMajor').textContent = char.major;
+    document.getElementById('profileStory').textContent = char.story || 'Поки що історія не написана...';
+    document.getElementById('createCard').classList.add('hidden');
+    document.getElementById('profileCard').classList.add('active');
+  }
+
+  function editCharacter() {
+    document.getElementById('createCard').classList.remove('hidden');
+    document.getElementById('profileCard').classList.remove('active');
+  }
+
+  window.onload = () => {
+    const savedTheme = localStorage.getItem('strangeDormTheme') || 'bright';
+    document.body.className = 'theme-' + savedTheme;
+    const saved = localStorage.getItem('strangeDormChar');
+    if (saved) {
+      const char = JSON.parse(saved);
+      selectedEmoji = char.emoji;
+      document.querySelectorAll('.emoji-option').forEach(x => {
+        x.classList.toggle('selected', x.textContent === char.emoji);
+      });
+      document.getElementById('nameInput').value = char.name;
+      document.getElementById('majorSelect').value = char.major;
+      document.getElementById('storyInput').value = char.story;
+      showProfile(char);
+    }
+  };
+</script>
